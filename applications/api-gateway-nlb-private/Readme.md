@@ -1,6 +1,10 @@
-# Criação de API Gateway REST com Terraform
+# API Gateway REST com VPC Link e NLB interno
 
-Este projeto cria uma API Gateway do tipo REST no AWS e a conecta a um NLB (Network Load Balancer) de tipo interno (dentro de uma subnet privada), além de criar um VPC Link.
+Montei este lab para chamar uma aplicação PetStore atrás de um Network Load Balancer (NLB) interno. O cliente chama o endpoint REST do API Gateway e o VPC Link encaminha a requisição ao backend dentro da VPC.
+
+`Cliente → API Gateway REST → VPC Link → NLB interno → EC2 (PetStore)`
+
+A integração com o backend é privada. O endpoint REST que o cliente chama mantém a URL padrão do API Gateway.
 
 ## Recursos Criados
 
@@ -15,11 +19,11 @@ Este projeto cria uma API Gateway do tipo REST no AWS e a conecta a um NLB (Netw
 
 ### Observação
 
-Todos os recursos usam a VPC default da conta.
+O módulo de rede usa a VPC padrão da conta. O provider primário da API está configurado para `us-east-1`.
 
 ## Pré-Requisitos
 
-- Terraform v0.12 ou superior.
+- Terraform 1.6.1 ou superior.
 - Acesso configurado à AWS CLI e Terraform com permissões adequadas.
 
 ## Como Executar
@@ -47,6 +51,20 @@ Para criar a infraestrutura especificada, execute:
 ```bash
 terraform apply
 ```
+
+## Validar a integração
+
+1. No console do **API Gateway**, abra a REST API criada pelo lab, vá a **Stages**, selecione o stage configurado em `ambiente_stage` (`dev` por padrão) e copie a **Invoke URL**.
+2. Confira que o VPC Link `vpc-link-api` está disponível e que a instância aparece como **Healthy** no target group do NLB. A EC2 instala o Java e inicia o PetStore no primeiro boot, então o backend pode levar alguns minutos para responder.
+3. Faça uma chamada à rota do contrato OpenAPI, usando um ID existente no PetStore:
+
+```sh
+INVOKE_URL="https://SEU_API_ID.execute-api.us-east-1.amazonaws.com/dev"
+PET_ID="ID_EXISTENTE"
+curl --include "${INVOKE_URL%/}/pets/$PET_ID"
+```
+
+O resultado esperado para um ID existente é **HTTP 200** com o JSON do pet. O API Gateway encaminha `GET /pets/{petId}` para `GET /v3/pet/{petId}` no backend. Se a integração não responder, confira o estado do VPC Link, a saúde do target group e se a aplicação iniciou na EC2.
 
 ## Limpeza dos Recursos
 
