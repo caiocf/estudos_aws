@@ -1,8 +1,13 @@
 # Amazon Redshift - Dynamic Data Masking Demo
 
-Projeto educacional demonstrando como implementar mascaramento dinâmico de dados (Dynamic Data Masking) no Amazon Redshift para proteger informações sensíveis.
+Neste lab, eu quis ver o que muda no resultado da mesma consulta quando ela é executada por dois perfis no Amazon Redshift. Usei a tabela `public.clientes` para testar o mascaramento de e-mail e telefone.
 
-> 🛠️ **Infraestrutura como Código**: Este projeto inclui código Terraform para provisionamento automático da infraestrutura AWS.
+| Perfil | Resultado esperado na consulta |
+| --- | --- |
+| Recursos Humanos (`user_rh`) | E-mail e os dois telefones aparecem com os valores completos. |
+| Operações (`user_op`) | As colunas `email`, `phone` e `phone_2` retornam `***`. |
+
+Rode a consulta com os dois perfis e compare as três colunas. O passo 7 traz o SQL e as capturas dos dois resultados. O Terraform do lab pode provisionar a infraestrutura usada no teste.
 
 ## 📋 Pré-requisitos
 
@@ -10,12 +15,6 @@ Projeto educacional demonstrando como implementar mascaramento dinâmico de dado
 - Bucket S3 com os dados de clientes
 - IAM Role configurada para acesso do Redshift ao S3
 - Cliente SQL (Query Editor v2, DBeaver, etc.)
-
-## 🎯 Objetivo
-
-Demonstrar como diferentes grupos de usuários podem ter acesso aos mesmos dados com níveis diferentes de visibilidade:
-- **Recursos Humanos**: Visualiza dados completos (email e telefones)
-- **Operações**: Visualiza dados mascarados (***)
 
 ## 📊 Estrutura dos Dados
 
@@ -212,6 +211,7 @@ customer_id | first_name | email                          | phone        | phone
 #### Como Usuário de Operações (dados mascarados)
 
 ```sql
+RESET SESSION AUTHORIZATION;
 SET SESSION AUTHORIZATION user_op;
 SELECT customer_id, first_name, email, phone, phone_2 
 FROM public.clientes 

@@ -1,8 +1,8 @@
 # Aurora PostgreSQL + MSK Connect (Debezium Outbox)
 
-Projeto didático **IaC com Terraform** que implementa o *Outbox Pattern* usando **Aurora PostgreSQL 16**, **Amazon MSK 3.6**, **MSK Connect** com **Debezium PostgreSQL Connector** e uma **EC2 cliente** para validar ponta a ponta. Inclui integração com **AWS Secrets Manager** para credenciais, e parâmetros de replicação lógica no Aurora para o Debezium.
+Montei este lab para acompanhar um evento de pedido da tabela `public.outbox` no Aurora PostgreSQL até um tópico Kafka no Amazon MSK. Usei Terraform para a infraestrutura e Debezium no MSK Connect para ler a tabela e encaminhar os eventos.
 
-> **Objetivo**: servir como guia reproduzível para quem quer aprender a capturar eventos de negócio a partir de uma tabela `public.outbox` no PostgreSQL e publicá-los em tópicos Kafka com roteamento automático (Event Router), de forma segura e observável.
+Escolhi o padrão Outbox para estudar o problema de gravar no banco e publicar no Kafka em duas operações separadas. No teste deste lab, o ponto de partida é um `INSERT` direto na outbox. Para conferir o fluxo, rode o consumidor na EC2, insira um evento com `aggregate_type = 'orders'` e confira o payload do pedido no tópico `outbox.event.orders`. Os comandos e as capturas estão na seção [Deploy](#deploy).
 
 ---
 
@@ -70,7 +70,7 @@ O fluxo ponta a ponta funciona assim: a aplicacao grava na `public.outbox`; o De
 
 ## Outbox vs CDC — conceitos e diferenças
 
-**Outbox** é um padrão de integração orientado a eventos no qual a própria aplicação grava, **na mesma transação** do comando de negócio, um registro em uma tabela dedicada (ex.: `public.outbox`) descrevendo o evento de domínio (payload + metadados). Um conector/worker (aqui, Debezium + Event Router) lê **apenas essa tabela de outbox** e publica o evento no broker (Kafka), preservando a atomicidade e evitando o problema de *dual‑write* (escrever no banco e no broker separadamente). Vantagens: contrato de evento **explícito e versionável**, menor acoplamento com o esquema interno das tabelas de origem, controle do *routing* e de metadados (headers), além de semântica mais previsível para *exactly‑once* ao nível da aplicação. Exige, por outro lado, **mudança de código** (gravar na outbox) e um desenho intencional do formato do evento.
+**Outbox** é um padrão de integração orientado a eventos no qual a própria aplicação grava, **na mesma transação** do comando de negócio, um registro em uma tabela dedicada (ex.: `public.outbox`) descrevendo o evento de domínio (payload + metadados). Um conector/worker (aqui, Debezium + Event Router) lê **apenas essa tabela de outbox** e publica o evento no broker (Kafka), preservando a atomicidade e evitando o problema de *dual‑write* (escrever no banco e no broker separadamente). Vantagens: contrato de evento **explícito e versionável**, menor acoplamento com o esquema interno das tabelas de origem, controle do *routing* e de metadados (headers), além de um identificador de evento que o consumidor pode usar para deduplicar entregas. A atomicidade vale para a gravação no banco. O consumidor ainda precisa lidar com possíveis duplicatas. Exige, por outro lado, **mudança de código** (gravar na outbox) e um desenho intencional do formato do evento.
 
 
 **CDC (Change Data Capture)** é uma técnica mais genérica que lê o **log de transações** do banco (ex.: WAL no PostgreSQL) para capturar INSERT/UPDATE/DELETE diretamente das tabelas de dados. Tem como ponto forte a **baixa intrusão** (pouca ou nenhuma mudança no código da aplicação) e pode cobrir muitos objetos/tabelas de uma vez. Porém, tende a **expor o esquema físico** do banco, dificulta a construção de **eventos de domínio bem modelados** (é preciso transformar CRUD → eventos), e pode introduzir acoplamento indesejado entre consumidores e a estrutura interna das tabelas. Por esses motivos, **este projeto usa Outbox**, priorizando a atomicidade transacional e um **contrato de evento claro e estável** para integração entre serviços.
@@ -157,7 +157,7 @@ graph LR
 
 * **Terraform** ≥ 1.6
 * **AWS CLI** configurado com credenciais/admin em uma conta de laboratório
-* VPC/Subnets/Security Groups conforme os módulos (ou deixe o projeto criá-los, se aplicável)
+* VPC padrão com as sub-redes das zonas `a`, `b` e `c` da região configurada. O Terraform consulta essa rede e cria os security groups do lab.
 * **Região**: `us-east-1` (ajuste conforme necessidade)
 
 > Custos: os recursos criados **geram cobrança** (RDS, MSK, EC2). Provisione em ambientes de teste e **lembre-se do "destroy"** ao final.
@@ -224,7 +224,7 @@ graph LR
    kafka-console-consumer.sh \
      --bootstrap-server "$BOOTSTRAP" \
      --consumer.config "$KAFKA_HOME/config/client-iam.properties" \
-     --topic outbox.event.maria_vendas --from-beginning
+     --topic outbox.event.orders --from-beginning
    ```
     ![start_consumer_topic_ec2.png](start_consumer_topic_ec2.png)
 5. **Gerar um evento** (insert na outbox):

@@ -2,55 +2,38 @@
 
 ![AWS Logo](https://upload.wikimedia.org/wikipedia/commons/9/93/Amazon_Web_Services_Logo.svg)
 
-## Visão Geral
-Bem-vindo ao repositório Estudos AWS! Este projeto é dedicado a explorar e aprender sobre vários serviços AWS através de exemplos práticos e scripts. Seja você um iniciante ou um profissional experiente, encontrará recursos úteis para aprimorar suas habilidades em AWS.
+Criei este repositório para registrar meus estudos de AWS na prática. Aqui reúno o código dos labs, os passos de execução e exemplos de como conferir o resultado.
 
-## Índice
-- [Introdução](#introdução)
-- [Estrutura de Pastas](#estrutura-de-pastas)
-- [Começando](#começando)
-- [Exemplos](#exemplos)
-- [Contribuindo](#contribuindo)
-- [Licença](#licença)
-- [Apoie-me](#apoie-me)
+## Labs em destaque
 
-## Introdução
-Este repositório contém uma coleção de scripts e configurações para demonstrar o uso de diferentes serviços AWS. Cobre diversos aspectos como EC2, S3, Lambda, VPC e mais, proporcionando uma abordagem prática para aprender AWS.
+- [Outbox com Aurora PostgreSQL e MSK Connect](msk/msk-kafka-connect/Readme.md) — insira um evento no PostgreSQL e acompanhe a mensagem até o tópico Kafka.
+- [Mascaramento de dados no Redshift](redshift/simple-table-load-and-mask/Readme.md) — compare o resultado da mesma consulta para os perfis de RH e Operações.
+- [Logs do API Gateway entre contas](applications/cloudwatch-logs-cross-account-apigw/README.md) — faça uma chamada à API e acompanhe a entrega dos logs a um stream Kinesis em outra conta.
 
-## Estrutura de Pastas
-O repositório está organizado nas seguintes pastas:
-- **applications/**: Exemplos de aplicações implantadas na AWS.
-- **cloudfront/**: Configurações de distribuição CloudFront.
-- **commands/**: Comandos úteis do AWS CLI.
-- **databases/**: Configurações e exemplos de serviços de banco de dados.
-- **ec2/**: Configurações e scripts de gerenciamento de instâncias EC2.
-- **iam/**: Roles, políticas e gerenciamento de usuários IAM.
-- **lambda/**: Exemplos de funções Lambda.
-- **route53/**: Configurações do Route 53.
-- **s3/**: Configurações e scripts de gerenciamento de buckets S3.
-- **storage_gateway/**: Configurações do AWS Storage Gateway.
-- **vpc/**: Configurações de VPC e setups de rede.
+## Catálogo
 
-## Começando
-Para começar, clone o repositório e explore as pastas mencionadas acima. Cada pasta contém um arquivo README ou documentação explicando o propósito e o uso dos scripts e configurações.
+| Trilha | Pastas |
+| --- | --- |
+| Dados e analytics | [Bancos de dados](databases/), [Glue](glue/), [Kinesis](kinesis/), [Lake Formation](lakeformation/), [MSK](msk/), [QuickSight](quicksight/) e [Redshift](redshift/) |
+| Operações e segurança | [AWS Budgets](aws-budgets/), [AWS Config](aws-config/), [Comandos da AWS CLI](commands/), [IAM](iam/) e [OpenSearch](opensearch/) |
+| Redes e entrega de conteúdo | [CloudFront](cloudfront/), [Route 53](route53/) e [VPC](vpc/) |
+| Aplicações e computação | [Aplicações](applications/), [EC2](ec2/), [ECS](ecs/), [EKS](eks/) e [Lambda](lambda/) |
+| Armazenamento | [S3](s3/) e [Storage Gateway](storage_gateway/) |
+
+## Como começar
 
 ```bash
 git clone https://github.com/caiocf/estudos_aws.git
 cd estudos_aws
 ```
 
-## Exemplos
-Aqui estão alguns destaques do que você pode encontrar neste repositório:
-- **Gerenciamento de EC2**: Scripts para iniciar, parar e gerenciar instâncias EC2.
-- **Buckets S3**: Exemplos de criação e configuração de buckets S3.
-- **Funções Lambda**: Exemplos de código para criar e implantar funções AWS Lambda.
-- **Configuração de VPC**: Configurações para criar uma Virtual Private Cloud (VPC).
+Escolha um lab e consulte o README dele para ver os pré-requisitos, a configuração e os passos de execução e limpeza.
 
 ## Contribuindo
 Contribuições são bem-vindas! Se você tiver melhorias ou novos exemplos para adicionar, por favor, faça um fork do repositório, crie um novo branch e envie um pull request. Para mudanças maiores, abra uma issue primeiro para discutir o que você gostaria de mudar.
 
 ## Licença
-Este projeto é licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+Este projeto é licenciado sob a licença MIT.
 
 ## Apoie-me
 
@@ -63,4 +46,3 @@ Este projeto é licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICENSE
 ---
 
 Sinta-se à vontade para explorar e aprender com os exemplos fornecidos neste repositório. Bom aprendizado!
-
