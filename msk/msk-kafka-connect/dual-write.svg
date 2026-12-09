@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 348" width="840" height="348" role="img" aria-labelledby="title desc">
+  <title id="title">Dual-write sem outbox</title>
+  <desc id="desc">A aplicação grava o pedido no Aurora PostgreSQL e recebe a confirmação do commit. Ela cai antes de publicar OrderCreated no Kafka. O pedido fica salvo e o evento não chega aos consumidores.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1l8 4-8 4" fill="none" stroke="#047857" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="838" height="346" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <text x="28" y="44" font-size="26" font-weight="700">Dual-write sem outbox</text>
+    <text x="28" y="69" font-size="16" fill="#475569">Gravar o pedido e publicar o evento são duas operações separadas.</text>
+
+    <rect x="28" y="146" width="172" height="108" rx="14" fill="#e2e8f0" stroke="#94a3b8"/>
+    <text x="114" y="194" text-anchor="middle" font-size="20" font-weight="700">Aplicação</text>
+    <text x="114" y="219" text-anchor="middle" font-size="16" fill="#334155">Cria o pedido</text>
+
+    <path d="M200 176h27v-28h285" fill="none" stroke="#047857" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="245" y="132" font-size="18" font-weight="600" fill="#065f46">1. Grava e confirma</text>
+
+    <rect x="524" y="97" width="288" height="98" rx="14" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="544" y="137" font-size="20" font-weight="700">Aurora PostgreSQL</text>
+    <text x="544" y="166" font-size="18" fill="#065f46">Pedido salvo</text>
+    <path d="M771 145l6 6 12-14" fill="none" stroke="#047857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <path d="M200 224h27v46h257" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="7 6"/>
+    <path d="M493 264l12 12m0-12-12 12" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+    <text x="245" y="229" font-size="18" font-weight="600" fill="#991b1b">2. Publicação interrompida</text>
+    <text x="245" y="252" font-size="15" fill="#991b1b">A aplicação cai após o commit</text>
+
+    <rect x="524" y="219" width="288" height="98" rx="14" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="544" y="259" font-size="20" font-weight="700">Kafka (Amazon MSK)</text>
+    <text x="544" y="288" font-size="18" fill="#991b1b">Evento OrderCreated ausente</text>
+  </g>
+</svg>

@@ -8,7 +8,12 @@ Escolhi o padrão Outbox para estudar o problema de gravar no banco e publicar n
 
 ## Por que usar Outbox? Problemas que ele resolve
 
-- **Dual‑write e inconsistência**: sem Outbox, a aplicação precisa **gravar no banco** e **publicar no broker** em dois passos distintos. Se um deles falhar (ex.: DB commit ok, mas publish em Kafka falha), você cria **estado divergente**. Com Outbox, o evento é gravado **na mesma transação** do comando de negócio; a publicação para o Kafka é feita de forma assíncrona e confiável pelo conector.
+Imagine que a aplicação grave um pedido no PostgreSQL e tente publicar `OrderCreated` no Kafka logo depois. Se a aplicação cair entre essas duas operações, o pedido já está salvo, mas os consumidores ficam sem o evento.
+
+![Dual-write sem outbox. O Aurora confirma a gravação do pedido. A aplicação cai antes de publicar OrderCreated, e o evento fica ausente no Kafka.](dual-write.svg)
+
+Com Transactional Outbox, a aplicação grava o pedido e o registro do evento na mesma transação. Depois do commit, o Debezium lê a mudança e publica o evento no Kafka de forma assíncrona.
+
 - **Ordem e idempotência por agregado**: usando `aggregate_id` como **chave de partição** e um **`event.id`** único, consumidores conseguem **preservar ordem** por entidade e implementar **deduplicação** (idempotência) com facilidade.
 - **Menos acoplamento ao esquema interno**: CDC puro costuma expor o **CRUD** e o **esquema físico** (colunas/tabelas) da base. O Outbox publica um **evento de domínio** (contrato estável), blindando consumidores de mudanças internas nas tabelas operacionais.
 - **Recuperação e reprocessamento simples**: eventos ficam **persistidos** na tabela `public.outbox` até serem lidos pelo conector; se ele cair, **retoma** do ponto certo (replication slot). Você pode **replay** com segurança quando necessário.
